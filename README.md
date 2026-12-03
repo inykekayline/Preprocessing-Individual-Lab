@@ -2,8 +2,8 @@
 
 Đồ án cá nhân môn Khai thác dữ liệu và ứng dụng: phân tích khám phá (EDA) và xây dựng pipeline tiền xử lý cho dữ liệu bảng (phần a) và dữ liệu văn bản (phần b). Toàn bộ kết quả được trình bày dưới dạng một Jupyter Book.
 
-- **Sinh viên**: Họ tên sinh viên
-- **MSSV**: MSSV
+- **Sinh viên**: Lại Minh Thông
+- **MSSV**: 24127127
 - **Jupyter Book**: https://inykekayline.github.io/Preprocessing-Individual-Lab/
 
 ## Bộ dữ liệu
