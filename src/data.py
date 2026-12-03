@@ -1,0 +1,89 @@
+"""Download and load the datasets used in the book.
+
+Raw data is never committed to the repository. Each loader downloads the data from a
+public source the first time it runs, checks that it has the expected shape, and caches
+it as a CSV file in data/raw/. Later runs read the cached file.
+
+Sources are tried in order. The first one is the public Hugging Face copy; the second is
+a public mirror of the same file on GitHub, used only if the first is unreachable or does
+not have the expected shape.
+"""
+
+from __future__ import annotations
+
+import io
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+from src.config import RAW_DIR, ensure_dirs
+
+# ---------------------------------------------------------------------------
+# Part (a): Rain in Australia (weatherAUS)
+# ---------------------------------------------------------------------------
+
+WEATHER_KAGGLE_URL = "https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package"
+WEATHER_HF_REPO = "smilegeng/weatherAUS"
+WEATHER_MIRROR_URL = (
+    "https://media.githubusercontent.com/media/Chrisolande/"
+    "australian-rainfall-dynamics/HEAD/data/weatherAUS.csv"
+)
+WEATHER_FILE = "weatherAUS.csv"
+WEATHER_SHAPE = (145_460, 23)
+WEATHER_COLUMNS = [
+    "Date", "Location", "MinTemp", "MaxTemp", "Rainfall", "Evaporation", "Sunshine",
+    "WindGustDir", "WindGustSpeed", "WindDir9am", "WindDir3pm", "WindSpeed9am",
+    "WindSpeed3pm", "Humidity9am", "Humidity3pm", "Pressure9am", "Pressure3pm",
+    "Cloud9am", "Cloud3pm", "Temp9am", "Temp3pm", "RainToday", "RainTomorrow",
+]
+WEATHER_CATEGORICAL = ["Location", "WindGustDir", "WindDir9am", "WindDir3pm", "RainToday"]
+
+
+def _normalise_weather(df: pd.DataFrame) -> pd.DataFrame:
+    """Give every source the same layout: same columns, NaN for missing, numeric floats."""
+    df = df[[c for c in WEATHER_COLUMNS if c in df.columns]].copy()
+    df = df.replace({"NA": np.nan, "": np.nan})
+    numeric = [c for c in WEATHER_COLUMNS if c not in WEATHER_CATEGORICAL + ["Date", "RainTomorrow"]]
+    for col in numeric:
+        df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+    df["Date"] = pd.to_datetime(df["Date"]).dt.strftime("%Y-%m-%d")
+    return df
+
+
+def _weather_from_hf() -> pd.DataFrame:
+    from datasets import load_dataset
+
+    ds = load_dataset(WEATHER_HF_REPO, split="train")
+    return ds.to_pandas()
+
+
+def _weather_from_mirror() -> pd.DataFrame:
+    with urllib.request.urlopen(WEATHER_MIRROR_URL, timeout=120) as resp:
+        return pd.read_csv(io.BytesIO(resp.read()))
+
+
+def load_weather(verbose: bool = True) -> pd.DataFrame:
+    """Return the weatherAUS dataset (145,460 rows x 23 columns)."""
+    ensure_dirs()
+    path = RAW_DIR / WEATHER_FILE
+    if not path.exists():
+        errors = []
+        for name, loader in [("Hugging Face", _weather_from_hf), ("GitHub mirror", _weather_from_mirror)]:
+            try:
+                df = _normalise_weather(loader())
+            except Exception as exc:  # network or format problem: try the next source
+                errors.append(f"{name}: {exc}")
+                continue
+            if df.shape == WEATHER_SHAPE and list(df.columns) == WEATHER_COLUMNS:
+                df.to_csv(path, index=False)
+                if verbose:
+                    print(f"Downloaded weatherAUS from {name} -> {path}")
+                break
+            errors.append(f"{name}: unexpected shape {df.shape}")
+        else:
+            raise RuntimeError("Could not download weatherAUS:\n" + "\n".join(errors))
+    df = pd.read_csv(path)
+    if verbose:
+        print(f"weatherAUS: {df.shape[0]:,} rows x {df.shape[1]} columns")
+    return df
