@@ -87,3 +87,59 @@ def load_weather(verbose: bool = True) -> pd.DataFrame:
     if verbose:
         print(f"weatherAUS: {df.shape[0]:,} rows x {df.shape[1]} columns")
     return df
+
+
+# ---------------------------------------------------------------------------
+# Part (b): Twitter US Airline Sentiment
+# ---------------------------------------------------------------------------
+
+TWEETS_KAGGLE_URL = "https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment"
+TWEETS_HF_REPO = "osanseviero/twitter-airline-sentiment"
+TWEETS_MIRROR_URL = (
+    "https://raw.githubusercontent.com/satyajeetkrjha/"
+    "kaggle-Twitter-US-Airline-Sentiment-/master/Tweets.csv"
+)
+TWEETS_FILE = "airline_tweets.csv"
+TWEETS_ROWS = 14_640
+TWEETS_COLUMNS = ["tweet_id", "airline_sentiment", "airline", "text"]
+TWEETS_LABELS = {"negative", "neutral", "positive"}
+
+
+def _tweets_from_hf() -> pd.DataFrame:
+    from datasets import load_dataset
+
+    return load_dataset(TWEETS_HF_REPO, split="train").to_pandas()
+
+
+def _tweets_from_mirror() -> pd.DataFrame:
+    with urllib.request.urlopen(TWEETS_MIRROR_URL, timeout=120) as resp:
+        return pd.read_csv(io.BytesIO(resp.read()))
+
+
+def load_tweets(verbose: bool = True) -> pd.DataFrame:
+    """Return the Twitter US Airline Sentiment dataset (14,640 tweets, 3 labels)."""
+    ensure_dirs()
+    path = RAW_DIR / TWEETS_FILE
+    if not path.exists():
+        errors = []
+        for name, loader in [("Hugging Face", _tweets_from_hf), ("GitHub mirror", _tweets_from_mirror)]:
+            try:
+                df = loader()
+                df = df[TWEETS_COLUMNS].copy()
+            except Exception as exc:  # network or format problem: try the next source
+                errors.append(f"{name}: {exc}")
+                continue
+            ok = len(df) == TWEETS_ROWS and set(df["airline_sentiment"].dropna()) == TWEETS_LABELS \
+                and df["airline_sentiment"].notna().all() and df["text"].notna().all()
+            if ok:
+                df.to_csv(path, index=False)
+                if verbose:
+                    print(f"Downloaded airline tweets from {name} -> {path}")
+                break
+            errors.append(f"{name}: unexpected content, {len(df)} rows")
+        else:
+            raise RuntimeError("Could not download airline tweets:\n" + "\n".join(errors))
+    df = pd.read_csv(path, dtype={"tweet_id": "int64"})
+    if verbose:
+        print(f"Airline tweets: {df.shape[0]:,} rows x {df.shape[1]} columns")
+    return df
