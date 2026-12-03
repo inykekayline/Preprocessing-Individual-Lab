@@ -10,7 +10,7 @@
 
 | Phần | Bộ dữ liệu | Nguồn | Mô tả |
 |------|------------|-------|-------|
-| (a) Dữ liệu bảng | (sẽ cập nhật) | | |
+| (a) Dữ liệu bảng | Rain in Australia (weatherAUS) | [Kaggle](https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package), [Hugging Face](https://huggingface.co/datasets/smilegeng/weatherAUS) | 145.460 quan trắc thời tiết hằng ngày tại 49 trạm ở Úc (2007 đến 2017), 23 cột (16 số, 5 phân loại, ngày, nhãn). Nhãn `RainTomorrow` (mưa ngày mai, Yes/No, lệch 78/22). 9 cột thiếu từ 5% trở lên, cao nhất `Sunshine` 48%. |
 | (b) Dữ liệu văn bản | (sẽ cập nhật) | | |
 
 Dữ liệu thô không được đưa vào repo. Các notebook tự tải dữ liệu từ nguồn công khai khi chạy và lưu vào `data/raw/`.
@@ -24,8 +24,13 @@ book/
   _config.yml             # cấu hình Jupyter Book
   _toc.yml                # mục lục
   index.md                # trang giới thiệu
+  01_EDA_tabular.ipynb            # phần (a): EDA dữ liệu bảng
+  02_preprocessing_tabular.ipynb  # phần (a): tiền xử lý dữ liệu bảng
   report.md               # báo cáo tổng hợp, so sánh và thảo luận
-src/                      # module hỗ trợ (đường dẫn, seed, tải dữ liệu)
+src/
+  config.py               # đường dẫn và seed dùng chung
+  data.py                 # tải và kiểm tra dữ liệu (Hugging Face, dự phòng bản sao GitHub)
+  stats_utils.py          # Little's MCAR test (EM), binary encoding
 data/
   raw/                    # dữ liệu tải về (không commit)
   processed/              # dữ liệu sau tiền xử lý (không commit)
@@ -50,7 +55,9 @@ jupyter-book build book
 
 Lệnh này chạy lại toàn bộ notebook từ đầu trên kernel mới rồi sinh HTML trong `book/_build/html/`. Mở `book/_build/html/index.html` để xem.
 
-Mỗi lần push lên nhánh `main`, GitHub Actions (`.github/workflows/deploy-book.yml`) tự build và xuất bản sách lên GitHub Pages.
+Mỗi lần push, GitHub Actions (`.github/workflows/deploy-book.yml`) build lại toàn bộ sách để phát hiện notebook lỗi. Chỉ bản trên nhánh `main` được xuất bản lên GitHub Pages.
+
+Thời gian build khoảng 5 phút (chương tiền xử lý dữ liệu bảng chiếm khoảng 4 phút).
 
 ## Tái lập kết quả
 

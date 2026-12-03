@@ -1,8 +1,9 @@
 name: Build and deploy book
 
 on:
+  # Build on every push so a broken notebook is caught on the work branch;
+  # publish only from main.
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,4 +1,10 @@
 format: jb-book
 root: index
-chapters:
-  - file: report
+parts:
+  - caption: "Phần (a): Dữ liệu bảng"
+    chapters:
+      - file: 01_EDA_tabular
+      - file: 02_preprocessing_tabular
+  - caption: "Tổng hợp"
+    chapters:
+      - file: report
