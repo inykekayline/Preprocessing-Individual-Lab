@@ -1,0 +1,24 @@
+title: Tiền xử lý dữ liệu
+author: "Họ tên sinh viên - MSSV"
+copyright: "2026"
+only_build_toc_files: true
+
+execute:
+  # Run every notebook from a fresh kernel on each build, so the published book
+  # proves that the whole pipeline runs top to bottom.
+  execute_notebooks: force
+  timeout: 1800
+  allow_errors: false
+
+repository:
+  url: https://github.com/inykekayline/Preprocessing-Individual-Lab
+  path_to_book: book
+  branch: main
+
+html:
+  use_repository_button: true
+  use_issues_button: false
+
+sphinx:
+  config:
+    language: vi
