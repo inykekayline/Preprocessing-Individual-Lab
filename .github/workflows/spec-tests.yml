@@ -1,0 +1,42 @@
+name: Spec tests
+
+# Runs every notebook on a fresh kernel with tests/run_notebooks.py (recording the run
+# time of each one), then checks the course requirements with tests/test_spec.py.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Execute notebooks and record run time
+        run: python tests/run_notebooks.py
+
+      - name: Show where the data came from and the key results
+        if: always()
+        run: python tests/show_outputs.py "Downloaded" "Sentence Transformer" "Mã hóa" "Bỏ qua mục 7"
+
+      - name: Check course requirements
+        if: always()
+        run: pytest tests -v -rfEs

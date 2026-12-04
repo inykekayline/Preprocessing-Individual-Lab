@@ -16,3 +16,6 @@ venv/
 
 # Notes kept outside the repo
 CLAUDE.md
+
+# Executed notebook copies written by tests/run_notebooks.py
+tests/_executed/

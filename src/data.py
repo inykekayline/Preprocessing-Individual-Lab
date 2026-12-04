@@ -4,26 +4,52 @@ Raw data is never committed to the repository. Each loader downloads the data fr
 public source the first time it runs, checks that it has the expected shape, and caches
 it as a CSV file in data/raw/. Later runs read the cached file.
 
-Sources are tried in order. The first one is the public Hugging Face copy; the second is
-a public mirror of the same file on GitHub, used only if the first is unreachable or does
-not have the expected shape.
+Sources are tried in order, and the first one that returns data of the expected shape wins:
+
+1. Kaggle input folder: when the notebook runs on Kaggle with the dataset attached
+   ("Add Input"), the CSV is already under /kaggle/input, so nothing is downloaded.
+2. Hugging Face: the public copy, downloaded with the `datasets` library.
+3. Kaggle: the original dataset, downloaded with `kagglehub` (public datasets need no login).
+4. A public mirror of the same file on GitHub, used only if the others are unreachable.
 """
 
 from __future__ import annotations
 
 import io
 import urllib.request
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from src.config import RAW_DIR, ensure_dirs
 
+KAGGLE_INPUT_DIR = Path("/kaggle/input")
+
+
+def _find_in_kaggle_input(filename: str) -> pd.DataFrame:
+    """Read `filename` from an attached Kaggle dataset (only exists inside a Kaggle notebook)."""
+    if not KAGGLE_INPUT_DIR.exists():
+        raise FileNotFoundError("not running on Kaggle")
+    matches = sorted(KAGGLE_INPUT_DIR.rglob(filename))
+    if not matches:
+        raise FileNotFoundError(f"{filename} not found under {KAGGLE_INPUT_DIR}")
+    return pd.read_csv(matches[0])
+
+
+def _from_kagglehub(handle: str, filename: str) -> pd.DataFrame:
+    import kagglehub
+
+    folder = Path(kagglehub.dataset_download(handle))
+    return pd.read_csv(next(folder.rglob(filename)))
+
+
 # ---------------------------------------------------------------------------
 # Part (a): Rain in Australia (weatherAUS)
 # ---------------------------------------------------------------------------
 
 WEATHER_KAGGLE_URL = "https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package"
+WEATHER_KAGGLE_HANDLE = "jsphyg/weather-dataset-rattle-package"
 WEATHER_HF_REPO = "smilegeng/weatherAUS"
 WEATHER_MIRROR_URL = (
     "https://media.githubusercontent.com/media/Chrisolande/"
@@ -69,7 +95,13 @@ def load_weather(verbose: bool = True) -> pd.DataFrame:
     path = RAW_DIR / WEATHER_FILE
     if not path.exists():
         errors = []
-        for name, loader in [("Hugging Face", _weather_from_hf), ("GitHub mirror", _weather_from_mirror)]:
+        sources = [
+            ("Kaggle input folder", lambda: _find_in_kaggle_input("weatherAUS.csv")),
+            ("Hugging Face", _weather_from_hf),
+            ("Kaggle (kagglehub)", lambda: _from_kagglehub(WEATHER_KAGGLE_HANDLE, "weatherAUS.csv")),
+            ("GitHub mirror", _weather_from_mirror),
+        ]
+        for name, loader in sources:
             try:
                 df = _normalise_weather(loader())
             except Exception as exc:  # network or format problem: try the next source
@@ -94,6 +126,7 @@ def load_weather(verbose: bool = True) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 TWEETS_KAGGLE_URL = "https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment"
+TWEETS_KAGGLE_HANDLE = "crowdflower/twitter-airline-sentiment"
 TWEETS_HF_REPO = "osanseviero/twitter-airline-sentiment"
 TWEETS_MIRROR_URL = (
     "https://raw.githubusercontent.com/satyajeetkrjha/"
@@ -122,7 +155,13 @@ def load_tweets(verbose: bool = True) -> pd.DataFrame:
     path = RAW_DIR / TWEETS_FILE
     if not path.exists():
         errors = []
-        for name, loader in [("Hugging Face", _tweets_from_hf), ("GitHub mirror", _tweets_from_mirror)]:
+        sources = [
+            ("Kaggle input folder", lambda: _find_in_kaggle_input("Tweets.csv")),
+            ("Hugging Face", _tweets_from_hf),
+            ("Kaggle (kagglehub)", lambda: _from_kagglehub(TWEETS_KAGGLE_HANDLE, "Tweets.csv")),
+            ("GitHub mirror", _tweets_from_mirror),
+        ]
+        for name, loader in sources:
             try:
                 df = loader()
                 df = df[TWEETS_COLUMNS].copy()

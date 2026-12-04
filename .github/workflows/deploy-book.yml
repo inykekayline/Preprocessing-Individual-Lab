@@ -29,7 +29,9 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
 
       - name: Build the book (executes every notebook)
         run: jupyter-book build book --warningiserror --keep-going
