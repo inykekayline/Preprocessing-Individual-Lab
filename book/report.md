@@ -77,6 +77,7 @@ Resampling (chỉ trên tập train) đánh đổi precision lấy recall, còn 
 | Stop words | NB F1-macro: giữ nguyên 0,664; loại hết 0,655; loại nhưng giữ phủ định 0,659 | **Giữ nguyên** |
 | Stemming, lemmatization | Collision rate: Porter 37%, Snowball 37%, Lemmatizer 29%; F1 0,725 đến 0,730 | Porter (F1 cao nhất, nhanh) |
 | Vector hóa | F1-macro: BoW 0,721; TF-IDF (1) 0,728; TF-IDF (1, 2) **0,749**; TF-IDF (1, 3) 0,745; Word2Vec 0,689 | TF-IDF n-gram (1, 2) |
+| [Nâng cao] Sentence Transformer | all-MiniLM-L6-v2 so với TF-IDF (1, 2): silhouette cụm K-Means 0,080 so với 0,00; ARI 0,078 so với -0,026; Linear SVM F1-macro **0,754** so với 0,742 | Giữ TF-IDF (1, 2): chỉ kém 1,2 điểm F1, nhanh hơn nhiều, không cần mô hình 90 MB, giải thích được |
 
 Pipeline cuối đạt **F1-macro 0,744 trên tập test**, khớp với cross-validation trên train (0,749).
 
@@ -86,7 +87,7 @@ Pipeline cuối đạt **F1-macro 0,744 trên tập test**, khớp với cross-v
 
 1. *Xóa ngoại lai* làm hại dữ liệu thời tiết vì ngoại lai chính là tín hiệu cần dự đoán. Câu hỏi đúng không phải "điểm này có bất thường không" mà là "điểm này là lỗi đo hay hiện tượng thật".
 2. *Loại stop words* làm giảm hiệu năng phân tích cảm xúc. Stop words trong dữ liệu này có MI trung bình với nhãn cao gấp hơn 4 lần các từ khác: từ phủ định (`not`, `no`) mang cảm xúc, từ hỏi (`can you`, `is there`) đánh dấu tweet trung tính. TF-IDF đã tự giảm trọng số các từ quá phổ biến qua IDF, nên việc loại thủ công là thừa.
-3. *Biểu diễn có cấu trúc cụm đẹp hơn chưa chắc phân loại tốt hơn.* Word2Vec có silhouette cao nhất nhưng F1 thấp nhất; TF-IDF có silhouette gần 0 nhưng F1 cao nhất. Silhouette đo cấu trúc theo mọi chiều như nhau, còn bộ phân loại chỉ cần vài hướng phân biệt.
+3. *Biểu diễn có cấu trúc cụm đẹp hơn chưa chắc phân loại tốt hơn.* Word2Vec có silhouette cao nhất nhưng F1 thấp nhất; TF-IDF có silhouette gần 0 nhưng F1 cao nhất. Silhouette đo cấu trúc theo mọi chiều như nhau, còn bộ phân loại chỉ cần vài hướng phân biệt. Ngược lại, Sentence Transformer (mục [Nâng cao]) tốt hơn TF-IDF ở cả silhouette lẫn F1, vì nó được huấn luyện trước trên hơn 1 tỉ cặp câu để đặt các câu cùng nghĩa gần nhau; nhưng cụm K-Means trên nó vẫn gần như không trùng với nhãn (ARI 0,08), vì cấu trúc tự nhiên của tweet hàng không là chủ đề chứ không phải cảm xúc.
 
 **Đánh giá có kiểm soát quan trọng hơn trực giác.** Mỗi lựa chọn trong pipeline dựa trên một phép đo định lượng: RMSE trên giá trị thiếu nhân tạo, KS test trước và sau khi loại ngoại lai, F1 cross-validation. Nhiều khác biệt rất nhỏ (chuẩn hóa, stemming chênh nhau dưới 0,5 điểm F1, cùng cỡ với độ dao động giữa các fold). Khi đó, lựa chọn dựa trên tiêu chí phụ: tốc độ, khả năng giải thích, khả năng mở rộng.
 
@@ -95,4 +96,4 @@ Pipeline cuối đạt **F1-macro 0,744 trên tập test**, khớp với cross-v
 **Hạn chế và hướng phát triển.**
 
 - Phần (a): một số thí nghiệm (kNN imputation, LOF, DBSCAN, t-SNE) chạy trên mẫu con để giữ thời gian build hợp lý. Có thể khai thác thêm cấu trúc thời gian (giá trị ngày hôm trước của cùng trạm) để điền khuyết và tạo đặc trưng; mô hình phi tuyến (Gradient Boosting) có thể tăng F1.
-- Phần (b): POS tagger và WordNet được huấn luyện trên văn bản chuẩn nên kém chính xác với tweet. Emoji và emoticon bị loại ở bước ký tự đặc biệt trong khi chúng mang cảm xúc; có thể chuyển chúng thành từ (`:)` thành `smile`) thay vì xóa. Biểu diễn bằng sentence embedding hoặc mô hình ngôn ngữ huấn luyện trước (mục [Nâng cao]) có thể cải thiện lớp trung tính, lớp khó nhất hiện nay (F1 0,65).
+- Phần (b): POS tagger và WordNet được huấn luyện trên văn bản chuẩn nên kém chính xác với tweet. Emoji và emoticon bị loại ở bước ký tự đặc biệt trong khi chúng mang cảm xúc; có thể chuyển chúng thành từ (`:)` thành `smile`) thay vì xóa. Sentence embedding (mục [Nâng cao]) đã cải thiện F1-macro khoảng 1,2 điểm; tinh chỉnh (fine-tune) một mô hình ngôn ngữ trên chính dữ liệu này có thể cải thiện thêm lớp trung tính, lớp khó nhất hiện nay (F1 0,65).
