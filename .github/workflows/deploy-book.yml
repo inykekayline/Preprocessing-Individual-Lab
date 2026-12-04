@@ -11,8 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+# One queue per branch: a new push only cancels the older, still-running build of the
+# same branch, never the build of another branch.
 concurrency:
-  group: pages
+  group: book-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

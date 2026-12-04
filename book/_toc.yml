@@ -5,6 +5,9 @@ parts:
     chapters:
       - file: 01_EDA_tabular
       - file: 02_preprocessing_tabular
+  - caption: "Phần (b): Dữ liệu văn bản"
+    chapters:
+      - file: 03_text_preprocessing
   - caption: "Tổng hợp"
     chapters:
       - file: report
