@@ -110,6 +110,8 @@ def load_weather(verbose: bool = True) -> pd.DataFrame:
             if df.shape == WEATHER_SHAPE and list(df.columns) == WEATHER_COLUMNS:
                 df.to_csv(path, index=False)
                 if verbose:
+                    for err in errors:
+                        print(f"Skipped source {err}")
                     print(f"Downloaded weatherAUS from {name} -> {path}")
                 break
             errors.append(f"{name}: unexpected shape {df.shape}")
@@ -173,6 +175,8 @@ def load_tweets(verbose: bool = True) -> pd.DataFrame:
             if ok:
                 df.to_csv(path, index=False)
                 if verbose:
+                    for err in errors:
+                        print(f"Skipped source {err}")
                     print(f"Downloaded airline tweets from {name} -> {path}")
                 break
             errors.append(f"{name}: unexpected content, {len(df)} rows")

@@ -71,7 +71,7 @@ Lệnh này chạy lại toàn bộ notebook từ đầu trên kernel mới rồ
 
 Mỗi lần push, GitHub Actions (`.github/workflows/deploy-book.yml`) build lại toàn bộ sách để phát hiện notebook lỗi. Chỉ bản trên nhánh `main` được xuất bản lên GitHub Pages.
 
-Thời gian build khoảng 7 phút (chương tiền xử lý dữ liệu bảng khoảng 4 phút, chương văn bản khoảng 2 phút). Lần chạy đầu cần mạng để tải dữ liệu và tài nguyên NLTK (stopwords, punkt, wordnet, POS tagger) vào `data/raw/`.
+Thời gian chạy toàn bộ notebook khoảng 8 phút (đo trên GitHub Actions và trên máy 4 nhân: chương EDA dữ liệu bảng khoảng 30 giây, chương tiền xử lý dữ liệu bảng khoảng 3,5 đến 4 phút, chương văn bản khoảng 3 đến 4,5 phút, trong đó mục Sentence Transformer khoảng 1 phút). Lần chạy đầu cần mạng để tải dữ liệu, tài nguyên NLTK (stopwords, punkt, wordnet, POS tagger) và mô hình Sentence Transformer.
 
 ## Kiểm thử theo đề bài
 
