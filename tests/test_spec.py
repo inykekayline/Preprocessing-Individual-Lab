@@ -26,13 +26,15 @@ EXEC = Path(__file__).resolve().parent / "_executed"
 TAB_NOTEBOOKS = ["01_EDA_tabular", "02_preprocessing_tabular"]
 TEXT_NOTEBOOKS = ["03_text_preprocessing"]
 
-# Libraries the lab book allows, plus helpers it names explicitly elsewhere in the text
-# (word cloud, Hugging Face tokenizers, Word2Vec training, sentence-transformers).
+# Libraries the lab book allows. The lecturer ruled in the course chat that only listed
+# libraries may be used (methods missing from them must be written by hand on top of
+# them), that Hugging Face libraries are allowed (tokenizers for BPE, the Sentence
+# Transformer model) and that dependencies installed with them are allowed too.
 ALLOWED_IMPORTS = {
     "numpy", "pandas", "matplotlib", "seaborn", "sklearn", "scipy", "statsmodels",
     "nltk", "spacy", "missingno", "imblearn", "datasets", "kagglehub", "kaggle",
-    "huggingface_hub", "torch", "tensorflow", "tokenizers", "wordcloud", "gensim",
-    "sentence_transformers", "umap", "cv2", "PIL",
+    "huggingface_hub", "torch", "tensorflow", "tokenizers",
+    "sentence_transformers", "cv2", "PIL",
     # standard library and the repository's own helper package
     "src", "os", "sys", "re", "io", "json", "math", "time", "pathlib", "collections",
     "itertools", "warnings", "string", "random", "functools", "typing", "html",
@@ -311,7 +313,7 @@ def test_X1_length_by_class_mann_whitney():
 
 def test_X2_wordcloud_top50_ttr():
     code = code_of(TEXT_NOTEBOOKS)
-    assert not has_all(code, [r"WordCloud", r"50", r"ttr|type.?token"])
+    assert not has_all(code, [r"draw_word_cloud", r"50", r"ttr|type.?token"])
 
 
 def test_X3_zipf():

@@ -76,7 +76,7 @@ Resampling (chỉ trên tập train) đánh đổi precision lấy recall, còn 
 | Tokenization | Word: OOV 3,5%; Sentence: OOV 85%; Character: 201 ký tự, chuỗi dài gấp 4,7 lần; BPE: OOV 0,09%, chuỗi dài hơn word 10% | Word-level (dễ giải thích, phù hợp BoW, TF-IDF, Word2Vec) |
 | Stop words | NB F1-macro: giữ nguyên 0,664; loại hết 0,655; loại nhưng giữ phủ định 0,659 | **Giữ nguyên** |
 | Stemming, lemmatization | Collision rate: Porter 37%, Snowball 37%, Lemmatizer 29%; F1 0,725 đến 0,730 | Porter (F1 cao nhất, nhanh) |
-| Vector hóa | F1-macro: BoW 0,721; TF-IDF (1) 0,728; TF-IDF (1, 2) **0,749**; TF-IDF (1, 3) 0,745; Word2Vec 0,689 | TF-IDF n-gram (1, 2) |
+| Vector hóa | F1-macro: BoW 0,721; TF-IDF (1) 0,728; TF-IDF (1, 2) **0,749**; TF-IDF (1, 3) 0,745; Word2Vec 0,677 | TF-IDF n-gram (1, 2) |
 | [Nâng cao] Sentence Transformer | all-MiniLM-L6-v2 so với TF-IDF (1, 2): silhouette cụm K-Means 0,080 so với 0,00; ARI 0,078 so với -0,026; Linear SVM F1-macro **0,754** so với 0,742 | Giữ TF-IDF (1, 2): chỉ kém 1,2 điểm F1, nhanh hơn nhiều, không cần mô hình 90 MB, giải thích được |
 
 Pipeline cuối đạt **F1-macro 0,744 trên tập test**, khớp với cross-validation trên train (0,749).

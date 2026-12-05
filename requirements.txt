@@ -14,7 +14,6 @@ statsmodels==0.15.0
 matplotlib==3.11.2
 seaborn==0.13.2
 missingno==0.5.2
-wordcloud==1.9.6
 
 # Imbalanced data
 imbalanced-learn==0.14.2
@@ -22,7 +21,6 @@ imbalanced-learn==0.14.2
 # Text
 nltk==3.10.4
 tokenizers==0.23.3
-gensim==4.4.0
 
 # Sentence embeddings ([Nang cao] section of the text chapter).
 # On Linux, install the CPU build of torch first to avoid several GB of CUDA libraries:
