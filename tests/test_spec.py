@@ -26,10 +26,7 @@ EXEC = Path(__file__).resolve().parent / "_executed"
 TAB_NOTEBOOKS = ["01_EDA_tabular", "02_preprocessing_tabular"]
 TEXT_NOTEBOOKS = ["03_text_preprocessing"]
 
-# Libraries the lab book allows. The lecturer ruled in the course chat that only listed
-# libraries may be used (methods missing from them must be written by hand on top of
-# them), that Hugging Face libraries are allowed (tokenizers for BPE, the Sentence
-# Transformer model) and that dependencies installed with them are allowed too.
+# Libraries the lab book allows (Hugging Face libraries included, as the lecturer confirmed).
 ALLOWED_IMPORTS = {
     "numpy", "pandas", "matplotlib", "seaborn", "sklearn", "scipy", "statsmodels",
     "nltk", "spacy", "missingno", "imblearn", "datasets", "kagglehub", "kaggle",
@@ -41,8 +38,6 @@ ALLOWED_IMPORTS = {
     "urllib", "__future__", "unicodedata", "textwrap", "dataclasses", "zipfile", "shutil",
 }
 
-
-# ---------------------------------------------------------------------------- helpers
 
 def _load(name: str, executed: bool) -> nbformat.NotebookNode:
     path = (EXEC if executed else BOOK) / f"{name}.ipynb"
@@ -84,8 +79,6 @@ def has_all(text: str, patterns: list[str]) -> list[str]:
     """Return the patterns (regex, case-insensitive) that do NOT occur in text."""
     return [p for p in patterns if not re.search(p, text, flags=re.I | re.S)]
 
-
-# ------------------------------------------------------------- G: submission rules
 
 def test_G1_readme_has_required_sections():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -201,8 +194,6 @@ def test_G10_no_emoji_in_code():
     assert not emoji, emoji[:5]
 
 
-# --------------------------------------------------- T: part (a), tabular data
-
 @pytest.fixture(scope="module")
 def weather():
     import sys
@@ -290,8 +281,6 @@ def test_T9_imbalance_advanced():
     assert not has_all(code, [r"SMOTE", r"ADASYN", r"RandomUnderSampler", r"precision",
                               r"recall", r"roc_auc"])
 
-
-# ------------------------------------------------------- X: part (b), text data
 
 @pytest.fixture(scope="module")
 def tweets():

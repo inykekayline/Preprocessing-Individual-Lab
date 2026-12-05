@@ -14,8 +14,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-# ---------------------------------------------------------------------------- word cloud
-
 def draw_word_cloud(ax: plt.Axes, frequencies: dict[str, int], cmap: str = "viridis",
                     seed: int = 0, min_size: float = 9, max_size: float = 46) -> int:
     """Draw a word cloud of `frequencies` on `ax` and return the number of words placed.
@@ -73,8 +71,6 @@ def draw_word_cloud(ax: plt.Axes, frequencies: dict[str, int], cmap: str = "viri
             text.remove()
     return len(placed)
 
-
-# ---------------------------------------------------------------------------- Word2Vec
 
 def _scatter_add(target: np.ndarray, rows: np.ndarray, values: np.ndarray) -> None:
     """target[rows] += values, adding up repeated rows (a faster np.add.at)."""
