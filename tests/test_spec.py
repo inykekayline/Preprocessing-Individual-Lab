@@ -26,21 +26,18 @@ EXEC = Path(__file__).resolve().parent / "_executed"
 TAB_NOTEBOOKS = ["01_EDA_tabular", "02_preprocessing_tabular"]
 TEXT_NOTEBOOKS = ["03_text_preprocessing"]
 
-# Libraries the lab book allows, plus helpers it names explicitly elsewhere in the text
-# (word cloud, Hugging Face tokenizers, Word2Vec training, sentence-transformers).
+# Libraries the lab book allows (Hugging Face libraries included, as the lecturer confirmed).
 ALLOWED_IMPORTS = {
     "numpy", "pandas", "matplotlib", "seaborn", "sklearn", "scipy", "statsmodels",
     "nltk", "spacy", "missingno", "imblearn", "datasets", "kagglehub", "kaggle",
-    "huggingface_hub", "torch", "tensorflow", "tokenizers", "wordcloud", "gensim",
-    "sentence_transformers", "umap", "cv2", "PIL",
+    "huggingface_hub", "torch", "tensorflow", "tokenizers",
+    "sentence_transformers", "cv2", "PIL",
     # standard library and the repository's own helper package
     "src", "os", "sys", "re", "io", "json", "math", "time", "pathlib", "collections",
     "itertools", "warnings", "string", "random", "functools", "typing", "html",
     "urllib", "__future__", "unicodedata", "textwrap", "dataclasses", "zipfile", "shutil",
 }
 
-
-# ---------------------------------------------------------------------------- helpers
 
 def _load(name: str, executed: bool) -> nbformat.NotebookNode:
     path = (EXEC if executed else BOOK) / f"{name}.ipynb"
@@ -82,8 +79,6 @@ def has_all(text: str, patterns: list[str]) -> list[str]:
     """Return the patterns (regex, case-insensitive) that do NOT occur in text."""
     return [p for p in patterns if not re.search(p, text, flags=re.I | re.S)]
 
-
-# ------------------------------------------------------------- G: submission rules
 
 def test_G1_readme_has_required_sections():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -199,8 +194,6 @@ def test_G10_no_emoji_in_code():
     assert not emoji, emoji[:5]
 
 
-# --------------------------------------------------- T: part (a), tabular data
-
 @pytest.fixture(scope="module")
 def weather():
     import sys
@@ -289,8 +282,6 @@ def test_T9_imbalance_advanced():
                               r"recall", r"roc_auc"])
 
 
-# ------------------------------------------------------- X: part (b), text data
-
 @pytest.fixture(scope="module")
 def tweets():
     import sys
@@ -311,7 +302,7 @@ def test_X1_length_by_class_mann_whitney():
 
 def test_X2_wordcloud_top50_ttr():
     code = code_of(TEXT_NOTEBOOKS)
-    assert not has_all(code, [r"WordCloud", r"50", r"ttr|type.?token"])
+    assert not has_all(code, [r"draw_word_cloud", r"50", r"ttr|type.?token"])
 
 
 def test_X3_zipf():

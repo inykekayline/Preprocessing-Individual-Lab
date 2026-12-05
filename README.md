@@ -40,6 +40,7 @@ src/
   data.py                 # tải và kiểm tra dữ liệu (Kaggle input, Hugging Face, kagglehub, dự phòng GitHub)
   stats_utils.py          # Little's MCAR test (EM), binary encoding
   text_utils.py           # các bước chuẩn hóa văn bản, tải dữ liệu NLTK
+  text_models.py          # word cloud và Word2Vec (skip-gram, negative sampling) tự cài bằng numpy, matplotlib
 tests/
   run_notebooks.py        # chạy lại mọi notebook, ghi thời gian chạy
   test_spec.py            # kiểm tra từng yêu cầu của đề bài
@@ -98,7 +99,7 @@ Mỗi test mang mã yêu cầu: G (nộp bài, chung), T (phần a, dữ liệu 
 !pytest tests -q
 ```
 
-Notebook đã chạy nằm ở `tests/_executed/`. Nếu phiên bản Python của Kaggle không cài được đúng các phiên bản trong `requirements.txt`, cài các thư viện còn thiếu (`missingno`, `wordcloud`, `gensim`, `kagglehub`, `sentence-transformers`) mà không ghim phiên bản; kết quả số có thể lệch rất nhỏ.
+Notebook đã chạy nằm ở `tests/_executed/`. Nếu phiên bản Python của Kaggle không cài được đúng các phiên bản trong `requirements.txt`, cài các thư viện còn thiếu (`missingno`, `kagglehub`, `sentence-transformers`) mà không ghim phiên bản; kết quả số có thể lệch rất nhỏ.
 
 ## Tái lập kết quả
 

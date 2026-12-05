@@ -44,9 +44,7 @@ def _from_kagglehub(handle: str, filename: str) -> pd.DataFrame:
     return pd.read_csv(next(folder.rglob(filename)))
 
 
-# ---------------------------------------------------------------------------
 # Part (a): Rain in Australia (weatherAUS)
-# ---------------------------------------------------------------------------
 
 WEATHER_KAGGLE_URL = "https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package"
 WEATHER_KAGGLE_HANDLE = "jsphyg/weather-dataset-rattle-package"
@@ -123,9 +121,7 @@ def load_weather(verbose: bool = True) -> pd.DataFrame:
     return df
 
 
-# ---------------------------------------------------------------------------
 # Part (b): Twitter US Airline Sentiment
-# ---------------------------------------------------------------------------
 
 TWEETS_KAGGLE_URL = "https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment"
 TWEETS_KAGGLE_HANDLE = "crowdflower/twitter-airline-sentiment"
